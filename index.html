@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengusir Malas - Ayo Tetap Fokus!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        utama: '#165DFF',
+                        sekunder: '#36CFC9',
+                        peringatan: '#F77234',
+                        gelap: '#1D2129',
+                        terang: '#F2F3F5'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .konten-tengah {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            }
+            .bayangan-lembut {
+                box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+            }
+            .tombol-tekan {
+                transition: all 0.2s ease;
+                cursor: grab;
+                user-select: none;
+            }
+            .tombol-tekan:active {
+                transform: scale(0.92);
+                cursor: grabbing;
+            }
+            .animasi-getar {
+                animation: getar 0.5s ease-in-out;
+            }
+            @keyframes getar {
+                0%, 100% { transform: translateX(0); }
+                20%, 60% { transform: translateX(-6px); }
+                40%, 80% { transform: translateX(6px); }
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br dari-utama/10 ke-sekunder/10 min-h-screen konten-tengah p-5">
+    <div class="max-w-lg w-full bg-white rounded-3xl bayangan-lembut p-8 konten-tengah text-center">
+        <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-utama mb-2">🚀 Pengusir Malas</h1>
+        <p class="text-gelap/70 mb-8">Tekan dan tahan gambar pulpen ini sekeras dan selama yang kamu bisa! Jangan dilepas!</p>
+
+        <!-- Elemen yang harus ditekan dan ditahan -->
+        <div id="areaTekan" class="tombol-tekan mb-8 p-6 rounded-full bg-gradient-to-br dari-sekunder/20 ke-utama/20">
+            <i class="fa fa-pencil text-[clamp(5rem,15vw,9rem)] text-utama"></i>
+        </div>
+
+        <!-- Informasi dan Hasil -->
+        <div class="w-full space-y-4 mb-6">
+            <div class="bg-terang rounded-xl p-4">
+                <p class="text-sm text-gelap/60 mb-1">⏱️ Lama Kamu Bertahan</p>
+                <p id="waktuTampil" class="text-3xl font-bold text-sekunder">0,00 detik</p>
+            </div>
+            <div id="pesanHasil" class="h-14 flex items-center justify-center rounded-xl font-semibold text-lg transition-all duration-300">
+                Tekan dan tahan pulpen di atas!
+            </div>
+        </div>
+
+        <p class="text-sm text-gelap/60">Semakin lama kamu bertahan, semakin semangat kerjamu! 💪</p>
+    </div>
+
+    <script>
+        // Variabel utama
+        const elemenTekan = document.getElementById('areaTekan');
+        const tampilWaktu = document.getElementById('waktuTampil');
+        const kotakPesan = document.getElementById('pesanHasil');
+        
+        let waktuMulai;
+        let sedangMenekan = false;
+        let audioPeringatan;
+
+        // Inisialisasi suara
+        function siapkanSuara() {
+            audioPeringatan = new Audio();
+            // Menggunakan sumber suara bebas hak cipta
+            audioPeringatan.src = "https://actions.google.com/sounds/v1/alarms/beep_short.ogg";
+        }
+        siapkanSuara();
+
+        // Saat mulai menekan
+        elemenTekan.addEventListener('mousedown', mulaiMenekan);
+        elemenTekan.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Mencegah gulir layar
+            mulaiMenekan();
+        });
+
+        // Saat melepas tekanan
+        elemenTekan.addEventListener('mouseup', berhentiMenekan);
+        elemenTekan.addEventListener('touchend', berhentiMenekan);
+        elemenTekan.addEventListener('mouseleave', () => {
+            if(sedangMenekan) berhentiMenekan();
+        });
+
+        // Fungsi saat mulai menekan
+        function mulaiMenekan() {
+            sedangMenekan = true;
+            waktuMulai = new Date().getTime();
+            kotakPesan.textContent = "Terus tahan... Jangan dilepas! 💪";
+            kotakPesan.className = "h-14 flex items-center justify-center rounded-xl font-semibold text-lg bg-sekunder/20 text-sekunder";
+            elemenTekan.classList.remove('animasi-getar');
+        }
+
+        // Fungsi saat berhenti menekan
+        function berhentiMenekan() {
+            if(!sedangMenekan) return;
+            sedangMenekan = false;
+
+            // Hitung lama waktu bertahan
+            const waktuSelesai = new Date().getTime();
+            const lamaWaktu = ((waktuSelesai - waktuMulai) / 1000).toFixed(2);
+            tampilWaktu.textContent = `${lamaWaktu} detik`;
+
+            // Berikan peringatan dan suara
+            kotakPesan.textContent = "AYO FOKUS! Jangan malas lagi! ⚡";
+            kotakPesan.className = "h-14 flex items-center justify-center rounded-xl font-semibold text-lg bg-peringatan/20 text-peringatan animasi-getar";
+            elemenTekan.classList.add('animasi-getar');
+
+            // Putar suara peringatan
+            putarSuara();
+
+            // Kembalikan pesan setelah beberapa saat
+            setTimeout(() => {
+                kotakPesan.textContent = "Tekan lagi untuk latihan semangat!";
+                kotakPesan.className = "h-14 flex items-center justify-center rounded-xl font-semibold text-lg bg-terang text-gelap/70";
+            }, 2500);
+        }
+
+        // Fungsi memutar suara
+        function putarSuara() {
+            audioPeringatan.currentTime = 0; // Mulai dari awal
+            audioPeringatan.play().catch(err => console.log("Suara siap dimainkan setelah interaksi pengguna"));
+        }
+    </script>
+</body>
+      </html>
+  
